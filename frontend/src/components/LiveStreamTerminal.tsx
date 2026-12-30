@@ -16,7 +16,7 @@ interface TerminalEvent {
   time: string;
   level: LogLevel;
   agent: string;
-  message: string;
+  detail: string;
 }
 
 function formatClock(iso: string): string {
@@ -54,7 +54,7 @@ export function LiveStreamTerminal({
           time: formatClock(step.timestamp),
           level,
           agent: step.agent_name.replace(" Agent", ""),
-          message: `${step.summary} (${step.duration_ms} ms)`,
+          detail: [step.summary, `(${step.duration_ms} ms)`].join(" "),
         });
       }
     }
@@ -71,7 +71,7 @@ export function LiveStreamTerminal({
         time: formatClock(evt.created_at),
         level,
         agent: evt.agent_id ?? "Governance",
-        message: `[${evt.event_type}] actor=${evt.actor_id} (${evt.actor_role}) -> ${evt.outcome}`,
+        detail: [evt.event_type, evt.actor_id, evt.actor_role, "->", evt.outcome].join(" "),
       });
     }
 
@@ -81,7 +81,7 @@ export function LiveStreamTerminal({
         time: formatClock(span.start_time),
         level: "info",
         agent: String(span.attributes["nexus.agent.id"] ?? "OTel"),
-        message: `span ${span.name} completed in ${span.duration_ms.toFixed(1)} ms`,
+        detail: ["span", span.name, `${span.duration_ms.toFixed(1)} ms`].join(" "),
       });
     }
 
@@ -92,21 +92,21 @@ export function LiveStreamTerminal({
           time: formatClock(new Date().toISOString()),
           level: "success",
           agent: "Orchestrator",
-          message: "LangGraph StateGraph compiled (5 specialist agents online).",
+          detail: "LangGraph StateGraph compiled (5 specialist agents online).",
         },
         {
           id: "boot-2",
           time: formatClock(new Date().toISOString()),
           level: "info",
           agent: "MCP Server",
-          message: "JSON-RPC 2.0 server listening on /mcp with 6 governed tools.",
+          detail: "JSON-RPC 2.0 server listening on /mcp with 6 governed tools.",
         },
         {
           id: "boot-3",
           time: formatClock(new Date().toISOString()),
           level: "info",
           agent: "Security",
-          message: "Zero-Trust RBAC & prompt-injection guardrails armed.",
+          detail: "Zero-Trust RBAC & prompt-injection guardrails armed.",
         }
       );
     }
@@ -126,7 +126,7 @@ export function LiveStreamTerminal({
     const q = searchQuery.toLowerCase();
     return (
       ev.agent.toLowerCase().includes(q) ||
-      ev.message.toLowerCase().includes(q) ||
+      ev.detail.toLowerCase().includes(q) ||
       ev.level.includes(q)
     );
   });
@@ -206,7 +206,7 @@ export function LiveStreamTerminal({
             </span>
             <div className="log-msg">
               <span className="log-agent">{ev.agent}</span>
-              <span>{ev.message}</span>
+              <span>{ev.detail}</span>
             </div>
           </div>
         ))}
