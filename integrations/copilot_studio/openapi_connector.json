@@ -1,0 +1,99 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "NEXUS-AgentOps Enterprise Orchestrator Connector",
+    "version": "1.0.0",
+    "description": "Power Platform / Microsoft Copilot Studio Custom Connector schema exposing governed multi-agent execution, HITL approvals, and Agent 365 inventory."
+  },
+  "servers": [
+    {
+      "url": "https://nexus-agentops.example.internal",
+      "description": "Replace with your deployed NEXUS-AgentOps HTTPS endpoint"
+    }
+  ],
+  "paths": {
+    "/api/v1/tasks": {
+      "post": {
+        "operationId": "RunMultiAgentTask",
+        "summary": "Execute a governed multi-agent workflow",
+        "description": "Delegates an enterprise request to Security, Orchestrator, Research, Data Analyst, and Automation agents.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["prompt"],
+                "properties": {
+                  "prompt": { "type": "string" },
+                  "conversation_id": { "type": "string" },
+                  "user_id": { "type": "string" },
+                  "role": {
+                    "type": "string",
+                    "enum": ["viewer", "analyst", "operator", "admin"]
+                  },
+                  "provider": {
+                    "type": "string",
+                    "enum": ["ollama", "azure_foundry", "heuristic"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Workflow run result (completed, awaiting_approval, or blocked_security)"
+          }
+        }
+      }
+    },
+    "/api/v1/approvals/{approval_id}/decision": {
+      "post": {
+        "operationId": "DecideHumanApproval",
+        "summary": "Approve or reject a pending HITL automation action",
+        "parameters": [
+          {
+            "name": "approval_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["decision"],
+                "properties": {
+                  "decision": { "type": "string", "enum": ["approved", "rejected"] },
+                  "actor_id": { "type": "string" },
+                  "actor_role": { "type": "string", "enum": ["operator", "admin"] },
+                  "note": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated workflow run after human decision"
+          }
+        }
+      }
+    },
+    "/api/v1/governance/agent365/inventory": {
+      "get": {
+        "operationId": "GetAgent365Inventory",
+        "summary": "Retrieve Microsoft Agent 365 fleet blueprints and Entra Agent IDs",
+        "responses": {
+          "200": {
+            "description": "Governed enterprise agent fleet manifest"
+          }
+        }
+      }
+    }
+  }
+}

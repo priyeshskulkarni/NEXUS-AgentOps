@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/types.ts","./src/vite-env.d.ts","./src/components/agentinventory.tsx","./src/components/approvalqueue.tsx","./src/components/evaldashboard.tsx","./src/components/headerbar.tsx","./src/components/taskconsole.tsx","./src/components/traceinspector.tsx"],"version":"5.8.3"}

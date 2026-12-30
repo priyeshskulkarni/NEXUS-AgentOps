@@ -1,0 +1,42 @@
+[
+  {
+    "doc_id": "POL-SEC-001",
+    "title": "Enterprise AI Agent Governance & Zero-Trust Policy",
+    "category": "security",
+    "owner": "Information Security Office",
+    "updated_at": "2026-10-15",
+    "content": "All autonomous and semi-autonomous AI agents operating on corporate workloads must be assigned a unique non-human Microsoft Entra Agent ID linked to an accountable human sponsor. Shared service credentials are prohibited. Every external write action, incident escalation, or production webhook dispatch must require explicit human-in-the-loop (HITL) approval by an Operator or Admin role before execution. All prompts, tool invocations, and model fallbacks must be exported as OpenTelemetry spans for 90-day compliance auditing."
+  },
+  {
+    "doc_id": "POL-OPS-004",
+    "title": "Cloud Cost & SLA Incident Escalation Standard",
+    "category": "operations",
+    "owner": "Platform Reliability Engineering",
+    "updated_at": "2026-11-02",
+    "content": "Production services must maintain 99.9% monthly availability and p95 latency below 450 ms. When any regional cluster experiences an error rate above 2.0% or a quarterly cost spike exceeding 15% above baseline, the Operations team must open a Priority-2 incident ticket within 30 minutes and notify the Cloud FinOps committee. Automated remediation scripts may draft incident tickets, but human sign-off is mandatory prior to creating live tickets or triggering downstream webhooks."
+  },
+  {
+    "doc_id": "DOC-ARCH-009",
+    "title": "Microsoft Foundry, Copilot Studio & MCP Interoperability Guide",
+    "category": "architecture",
+    "owner": "Enterprise AI Architecture Team",
+    "updated_at": "2026-12-01",
+    "content": "Pro-code multi-agent orchestrators should expose domain capabilities via Model Context Protocol (MCP) JSON-RPC 2.0 servers so both Microsoft Foundry agents (via HostedMCPTool) and Microsoft Copilot Studio agents can consume governed tools consistently. External code-first agents connect into Copilot Studio via the Activity Protocol (/api/messages) and publish capability metadata using the Agent-to-Agent (A2A) Agent Card at /.well-known/agent.json. Local open-weight models via Ollama serve air-gapped development and fallback tiers while Azure AI Foundry serves enterprise cloud inference."
+  },
+  {
+    "doc_id": "DOC-FIN-012",
+    "title": "Q4 2026 Enterprise AI Platform Operations Brief",
+    "category": "finance",
+    "owner": "Cloud FinOps & Strategy",
+    "updated_at": "2026-12-18",
+    "content": "In Q4 2026, enterprise AI workflow adoption grew 42% quarter-over-quarter across EMEA, APAC, and North America. APAC experienced a notable compute cost anomaly in November due to unthrottled document indexing jobs, driving latency to 610 ms and monthly cloud spend to $48,900. Implementing token budgets, local Ollama routing for low-complexity classification, and automated anomaly alerts reduced projected Q1 2027 spend by 26%."
+  },
+  {
+    "doc_id": "POL-COMP-007",
+    "title": "Data Residency, PII Redaction & Prompt Safety Controls",
+    "category": "compliance",
+    "owner": "Data Privacy & Legal",
+    "updated_at": "2026-11-20",
+    "content": "Sensitive personal identifiers including email addresses, phone numbers, Social Security Numbers, and API credentials must be masked prior to model inference or telemetry logging. Agents must screen all incoming instructions for prompt injection, system-prompt extraction, and unauthorized privilege escalation before invoking downstream MCP tools."
+  }
+]
