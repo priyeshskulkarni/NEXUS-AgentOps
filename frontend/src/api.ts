@@ -1,8 +1,10 @@
 import type {
   Agent365Inventory,
   ApprovalRequestRecord,
+  AuditEventRecord,
   EvalReport,
   HealthResponse,
+  RbacRolePolicy,
   Role,
   TaskRunResponse,
   TraceSpanRecord,
@@ -38,10 +40,13 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  listRuns: () => requestJson<{ count: number; runs: TaskRunResponse[] }>("/api/v1/runs?limit=20"),
+  listRuns: () =>
+    requestJson<{ count: number; runs: TaskRunResponse[] }>("/api/v1/runs?limit=25"),
 
   listApprovals: () =>
-    requestJson<{ count: number; approvals: ApprovalRequestRecord[] }>("/api/v1/approvals?limit=50"),
+    requestJson<{ count: number; approvals: ApprovalRequestRecord[] }>(
+      "/api/v1/approvals?limit=50"
+    ),
 
   decideApproval: (
     approvalId: string,
@@ -59,13 +64,20 @@ export const api = {
 
   listTraces: (runId?: string) =>
     requestJson<{ count: number; spans: TraceSpanRecord[] }>(
-      runId ? `/api/v1/traces?run_id=${encodeURIComponent(runId)}` : "/api/v1/traces?limit=80"
+      runId ? `/api/v1/traces?run_id=${encodeURIComponent(runId)}` : "/api/v1/traces?limit=100"
     ),
+
+  listAudit: () =>
+    requestJson<{ count: number; events: AuditEventRecord[] }>("/api/v1/audit?limit=80"),
+
+  getRbac: () =>
+    requestJson<{ roles: RbacRolePolicy[] }>("/api/v1/governance/rbac"),
 
   getAgent365Inventory: () =>
     requestJson<Agent365Inventory>("/api/v1/governance/agent365/inventory"),
 
-  getFoundrySpec: () => requestJson<Record<string, unknown>>("/api/v1/governance/foundry/agent-spec"),
+  getFoundrySpec: () =>
+    requestJson<Record<string, unknown>>("/api/v1/governance/foundry/agent-spec"),
 
   getLatestEvals: () => requestJson<EvalReport>("/api/v1/evaluations/latest"),
 

@@ -132,6 +132,26 @@ export interface TraceSpanRecord {
   attributes: Record<string, unknown>;
 }
 
+export interface AuditEventRecord {
+  event_id: string;
+  event_type: string;
+  actor_id: string;
+  actor_role: string;
+  run_id?: string | null;
+  agent_id?: string | null;
+  outcome: string;
+  details: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface RbacRolePolicy {
+  role: Role;
+  description: string;
+  capabilities: string[];
+  can_approve_actions: boolean;
+  max_risk_tier: string;
+}
+
 export interface AgentBlueprint {
   agent_id: string;
   display_name: string;
