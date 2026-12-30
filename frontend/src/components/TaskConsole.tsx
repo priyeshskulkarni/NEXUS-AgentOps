@@ -62,15 +62,15 @@ function BarChartCard({ chart }: { chart: ChartSpec }) {
           const x = 22 + idx * slot;
           const height = Math.max(8, (pt.value / maxVal) * 105);
           const y = 128 - height;
-          const fill = pt.anomaly ? "#ef4444" : "#00d4ff";
+          const fill = pt.anomaly ? "#d46a6a" : "#d97757";
           return (
             <g key={pt.label}>
-              <rect x={x} y={y} width={barWidth} height={height} rx={4} fill={fill} opacity={0.9} />
+              <rect x={x} y={y} width={barWidth} height={height} rx={4} fill={fill} opacity={0.92} />
               <text
                 x={x + barWidth / 2}
                 y={y - 5}
                 textAnchor="middle"
-                fill="#cbd5e1"
+                fill="#c5c2ba"
                 fontSize="9"
                 fontFamily="monospace"
               >
@@ -80,7 +80,7 @@ function BarChartCard({ chart }: { chart: ChartSpec }) {
                 x={x + barWidth / 2}
                 y={146}
                 textAnchor="middle"
-                fill="#94a3b8"
+                fill="#8c8981"
                 fontSize="9"
                 fontFamily="monospace"
               >

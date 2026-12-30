@@ -51,13 +51,13 @@ export function ResourceGauges({
     {
       id: "ollama",
       label: `Ollama (${ollama?.default_model ?? "qwen2.5:3b"})`,
-      dot: ollama?.status === "online" ? "#10b981" : "#f59e0b",
+      dot: ollama?.status === "online" ? "#5da37e" : "#d9a05b",
       sub: ollama?.status === "online" ? "Local · Online" : "Offline",
     },
     {
       id: "azure_foundry",
       label: "Azure AI Foundry",
-      dot: foundry?.status === "configured" ? "#00d9ff" : "#a855f7",
+      dot: foundry?.status === "configured" ? "#d97757" : "#a792d4",
       sub:
         foundry?.status === "configured"
           ? `${foundry?.deployment ?? "gpt-4o-mini"} · Active`
@@ -66,7 +66,7 @@ export function ResourceGauges({
     {
       id: "heuristic",
       label: "Policy Engine",
-      dot: "#38bdf8",
+      dot: "#8b9cd6",
       sub: "Deterministic · 0ms",
     },
   ];
@@ -101,11 +101,11 @@ export function ResourceGauges({
               const lit = idx < activeSegments;
               const stroke = lit
                 ? idx > 26
-                  ? "#a855f7"
+                  ? "#d97757"
                   : idx > 14
-                    ? "#00d9ff"
-                    : "#10b981"
-                : "#192742";
+                    ? "#d9a05b"
+                    : "#5da37e"
+                : "#3a3834";
               return (
                 <line
                   key={idx}
@@ -123,15 +123,15 @@ export function ResourceGauges({
               cx="90"
               cy="90"
               r="52"
-              fill="#070d1b"
-              stroke="#1a2946"
+              fill="#22211f"
+              stroke="#3a3834"
               strokeWidth="1.2"
             />
             <text
               x="90"
               y="88"
               textAnchor="middle"
-              fill="#f8fafc"
+              fill="#ecebe6"
               fontSize="24"
               fontWeight="700"
               fontFamily="monospace"
@@ -142,7 +142,7 @@ export function ResourceGauges({
               x="90"
               y="106"
               textAnchor="middle"
-              fill="#6f82a3"
+              fill="#8c8981"
               fontSize="8.5"
               letterSpacing="1.2"
               fontFamily="monospace"
@@ -155,14 +155,14 @@ export function ResourceGauges({
               width="46"
               height="18"
               rx="6"
-              fill="#111d36"
-              stroke="#253b63"
+              fill="#2a2926"
+              stroke="#4e4b45"
             />
             <text
               x="90"
               y="150"
               textAnchor="middle"
-              fill="#93c5fd"
+              fill="#e69d84"
               fontSize="8.5"
               fontWeight="700"
               fontFamily="monospace"

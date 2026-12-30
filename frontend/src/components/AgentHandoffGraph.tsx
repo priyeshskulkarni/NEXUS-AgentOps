@@ -2,9 +2,9 @@ import { useState } from "react";
 import type { Role, TaskRunResponse } from "../types";
 import {
   QUICK_PRESETS,
-  TOPOLOGY_EDGES,
-  TOPOLOGY_NODES,
-  type EdgeDef,
+  WORKFLOW_EDGES,
+  WORKFLOW_NODES,
+  type WorkflowEdgeDef,
 } from "./topologyData";
 
 interface AgentHandoffGraphProps {
@@ -33,7 +33,7 @@ export function AgentHandoffGraph({
   const [selectedNodeId, setSelectedNodeId] = useState<string>("orchestrator");
   const [prompt, setPrompt] = useState<string>(QUICK_PRESETS[0].prompt);
 
-  const executedAgentIds = new Set<string>(
+  const executedAgents = new Set<string>(
     activeRun
       ? activeRun.steps.map((s) => s.agent_id)
       : ["security_compliance", "orchestrator", "research", "data_analyst", "automation"]
@@ -44,34 +44,25 @@ export function AgentHandoffGraph({
 
   const isNodeActive = (id: string): boolean => {
     if (id === "gateway") return true;
-    if (id === "mcp_vault") {
-      return (
-        !blockedSecurity &&
-        (executedAgentIds.has("research") ||
-          executedAgentIds.has("data_analyst") ||
-          executedAgentIds.has("automation"))
-      );
-    }
-    return executedAgentIds.has(id);
+    if (id === "merge" || id === "mcp_vault") return !blockedSecurity;
+    return executedAgents.has(id);
   };
 
-  const isEdgeLive = (edge: EdgeDef): boolean => {
+  const isEdgeLive = (edge: WorkflowEdgeDef): boolean => {
     if (loading) return true;
-    if (blockedSecurity) {
-      return edge.id === "e-gw-sec";
-    }
+    if (blockedSecurity) return edge.id === "e-gw-sec";
     return isNodeActive(edge.from) && isNodeActive(edge.to);
   };
 
   const selectedNode =
-    TOPOLOGY_NODES.find((n) => n.id === selectedNodeId) ?? TOPOLOGY_NODES[2];
+    WORKFLOW_NODES.find((n) => n.id === selectedNodeId) ?? WORKFLOW_NODES[6];
   const selectedStep = activeRun?.steps
     .slice()
     .reverse()
     .find((s) => s.agent_id === selectedNode.id);
 
-  const activeCount = TOPOLOGY_NODES.filter((n) => isNodeActive(n.id)).length;
-  const idleCount = TOPOLOGY_NODES.length - activeCount;
+  const activeCount = WORKFLOW_NODES.filter((n) => isNodeActive(n.id)).length;
+  const idleCount = WORKFLOW_NODES.length - activeCount;
 
   const handleRun = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,89 +71,78 @@ export function AgentHandoffGraph({
   };
 
   return (
-    <section className="card-pane" aria-label="Agent Hand-off Topology">
+    <section className="card-pane" aria-label="Agent Workflow Graph">
       <div className="pane-head">
         <div className="pane-title">
           <span
             style={{
-              width: 8,
-              height: 8,
+              width: 7,
+              height: 7,
               borderRadius: "50%",
-              background: "#00d9ff",
-              boxShadow: "0 0 10px #00d9ff",
+              background: "var(--emerald)",
             }}
           />
-          Agent Hand-off
+          Workflow Canvas
           <span className="badge badge-ok">LIVE</span>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <button
-            type="button"
-            className="btn btn-ghost"
-            style={{ padding: "4px 10px", fontSize: "0.72rem" }}
-            onClick={onToggleFocus}
-          >
-            {focusMode ? "Exit Focus" : "Focus Mode"}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          style={{ padding: "4px 10px", fontSize: "0.72rem" }}
+          onClick={onToggleFocus}
+        >
+          {focusMode ? "Exit Focus" : "Focus Mode"}
+        </button>
       </div>
 
       <div className="graph-status-strip">
         <span>
-          Agent Status/Context ·{" "}
+          LangGraph DAG ·{" "}
           <strong style={{ color: "var(--text)" }}>
-            {activeRun ? activeRun.run_id : "Standby Topology"}
+            {activeRun ? activeRun.run_id : "Ready"}
           </strong>
         </span>
         <div style={{ display: "flex", gap: 12 }}>
-          <span style={{ color: "#34d399" }}>● {activeCount} active</span>
-          <span style={{ color: "#38bdf8" }}>
-            {loading ? "2 processing" : awaitingHitl ? "1 HITL paused" : "0 processing"}
+          <span style={{ color: "#84c5a2" }}>{activeCount} active</span>
+          <span style={{ color: "#e69d84" }}>
+            {loading ? "running" : awaitingHitl ? "1 HITL gate" : "0 pending"}
           </span>
-          <span style={{ color: "#f59e0b" }}>{idleCount} idle</span>
+          <span style={{ color: "var(--muted)" }}>{idleCount} idle</span>
         </div>
       </div>
 
       <div className="graph-canvas-wrap">
         <svg
-          viewBox="0 0 700 412"
+          viewBox="0 0 856 426"
           width="100%"
-          style={{ display: "block", minHeight: 370 }}
+          style={{ display: "block", minHeight: 375 }}
           role="img"
-          aria-label="Live Multi-Agent Hand-off Topology Graph"
+          aria-label="Minimalist Horizontal Multi-Agent Workflow Canvas"
         >
-          <defs>
-            <filter id="neonGlow" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="4.5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-            <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#00d9ff" stopOpacity="0.1" />
-              <stop offset="100%" stopColor="#050912" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-
-          <rect x="0" y="0" width="700" height="412" fill="url(#centerGlow)" />
-
-          {TOPOLOGY_EDGES.map((edge, idx) => {
+          {WORKFLOW_EDGES.map((edge, idx) => {
             const live = isEdgeLive(edge);
+            const stroke =
+              blockedSecurity && edge.id === "e-gw-sec"
+                ? "#d46a6a"
+                : live
+                  ? "#a8a49c"
+                  : "#44413c";
             return (
               <g key={edge.id}>
                 <path
                   d={edge.path}
                   fill="none"
-                  stroke={live ? edge.color : "#1e2e4d"}
-                  strokeWidth={live ? 2.1 : 1.1}
-                  strokeOpacity={live ? 0.65 : 0.35}
-                  className={live ? "animated-edge" : undefined}
+                  stroke={stroke}
+                  strokeWidth={live ? 1.7 : 1.2}
+                  strokeOpacity={live ? 0.85 : 0.4}
                 />
                 {live && (
-                  <circle r="3.4" fill={edge.color} filter="url(#neonGlow)">
+                  <circle
+                    r="2.8"
+                    fill={blockedSecurity ? "#d46a6a" : "#d97757"}
+                  >
                     <animateMotion
-                      dur={`${2.1 + (idx % 4) * 0.45}s`}
+                      dur={`${2.4 + (idx % 3) * 0.45}s`}
                       repeatCount="indefinite"
                       path={edge.path}
                     />
@@ -172,87 +152,239 @@ export function AgentHandoffGraph({
             );
           })}
 
-          {TOPOLOGY_NODES.map((node) => {
+          {WORKFLOW_NODES.map((node) => {
             const active = isNodeActive(node.id);
-            const isSelected = selectedNodeId === node.id;
-            const isAlert =
-              (node.id === "security_compliance" && blockedSecurity) ||
-              (node.id === "automation" && awaitingHitl);
-            const ringColor =
-              node.id === "security_compliance" && blockedSecurity
-                ? "#ef4444"
-                : node.color;
+            const isSel = selectedNodeId === node.id;
+            const isBlockedNode =
+              node.id === "security_compliance" && blockedSecurity;
+            const isHitlAction =
+              (node.id === "mcp_vault" || node.id === "automation") &&
+              awaitingHitl;
+            const cardStroke = isBlockedNode
+              ? "#d46a6a"
+              : isHitlAction
+                ? "#d46a6a"
+                : isSel
+                  ? "#d97757"
+                  : active
+                    ? "#55524b"
+                    : "#383632";
+            const portXLeft = node.x;
+            const portXRight = node.x + node.w;
+            const midY = node.y + node.h / 2;
+
+            const subX = node.x + node.w * 0.36;
+            const subY = node.y + node.h;
+            const subLabel =
+              node.id === "orchestrator" && activeRun
+                ? `${activeRun.provider_used}`
+                : node.subNode?.label;
 
             return (
-              <g
-                key={node.id}
-                className="graph-node-group"
-                transform={`translate(${node.x}, ${node.y})`}
-                onClick={() => setSelectedNodeId(node.id)}
-              >
-                <circle
-                  className="node-outer-halo"
-                  r={isSelected ? 40 : 35}
-                  fill={ringColor}
-                  fillOpacity={active ? 0.14 : 0.04}
-                  stroke={ringColor}
-                  strokeOpacity={active ? 0.38 : 0.15}
-                  strokeWidth={isSelected ? 1.8 : 1}
-                  filter="url(#neonGlow)"
-                />
-                <circle
-                  r="26"
-                  fill="#060c19"
-                  stroke={ringColor}
-                  strokeWidth={active ? 2.6 : 1.4}
-                  strokeOpacity={active ? 0.95 : 0.4}
-                  filter={active ? "url(#neonGlow)" : undefined}
-                />
-                <circle
-                  r="19"
-                  fill={ringColor}
-                  fillOpacity={active ? 0.16 : 0.05}
-                  stroke={ringColor}
-                  strokeOpacity={0.35}
-                  strokeWidth="1"
-                />
-                <circle
-                  cx="19"
-                  cy="-17"
-                  r="4.5"
-                  fill={isAlert ? "#ef4444" : active ? "#10b981" : "#475569"}
-                  stroke="#050912"
-                  strokeWidth="1.5"
-                />
-                <text
-                  y="5"
-                  textAnchor="middle"
-                  fill={active ? "#f8fafc" : "#64748b"}
-                  fontSize="14"
-                  fontWeight="700"
+              <g key={node.id}>
+                {/* Dashed connector + circular Model/MCP sub-node */}
+                {node.subNode && (
+                  <g opacity={active ? 1 : 0.42}>
+                    <path
+                      d={`M ${subX} ${subY} C ${subX} ${subY + 18}, ${node.subNode.cx} ${node.subNode.cy - 34}, ${node.subNode.cx} ${node.subNode.cy - 21}`}
+                      fill="none"
+                      stroke="#6d6a63"
+                      strokeWidth="1.2"
+                      strokeDasharray="4 4"
+                    />
+                    <rect
+                      x={subX - 3.5}
+                      y={subY - 3.5}
+                      width="7"
+                      height="7"
+                      transform={`rotate(45 ${subX} ${subY})`}
+                      fill="#7f7c74"
+                    />
+                    <text
+                      x={(subX + node.subNode.cx) / 2 + 12}
+                      y={subY + 16}
+                      textAnchor="middle"
+                      fill="#8c8981"
+                      fontSize="8.5"
+                      fontFamily="monospace"
+                    >
+                      {node.subNode.edgeLabel}
+                    </text>
+                    <circle
+                      cx={node.subNode.cx}
+                      cy={node.subNode.cy}
+                      r="19"
+                      fill="#282724"
+                      stroke={active ? "#5e5b54" : "#3a3834"}
+                      strokeWidth="1.4"
+                    />
+                    <text
+                      x={node.subNode.cx}
+                      y={node.subNode.cy + 4}
+                      textAnchor="middle"
+                      fill="#ecebe6"
+                      fontSize="12"
+                    >
+                      {node.subNode.icon}
+                    </text>
+                    <text
+                      x={node.subNode.cx}
+                      y={node.subNode.cy + 31}
+                      textAnchor="middle"
+                      fill="#b8b5ad"
+                      fontSize="8.5"
+                      fontWeight="500"
+                    >
+                      {subLabel}
+                    </text>
+                  </g>
+                )}
+
+                {/* Main Workflow Node Card */}
+                <g
+                  className="wf-node-group"
+                  opacity={active || isBlockedNode ? 1 : 0.45}
+                  onClick={() => setSelectedNodeId(node.id)}
                 >
-                  {node.icon}
-                </text>
-                <text
-                  y="49"
-                  textAnchor="middle"
-                  fill={active ? "#e2e8f0" : "#64748b"}
-                  fontSize="9.5"
-                  fontWeight="700"
-                  letterSpacing="0.8"
-                  fontFamily="monospace"
-                >
-                  {node.label}
-                </text>
-                <text
-                  y="62"
-                  textAnchor="middle"
-                  fill="#6f82a3"
-                  fontSize="8.2"
-                  fontFamily="monospace"
-                >
-                  {node.sub}
-                </text>
+                  {node.kind === "trigger" ? (
+                    <path
+                      className="wf-node-card"
+                      d={`M ${node.x + 26} ${node.y} H ${node.x + node.w - 9} Q ${node.x + node.w} ${node.y} ${node.x + node.w} ${node.y + 9} V ${node.y + node.h - 9} Q ${node.x + node.w} ${node.y + node.h} ${node.x + node.w - 9} ${node.y + node.h} H ${node.x + 26} A 26 29 0 0 1 ${node.x + 26} ${node.y} Z`}
+                      fill="#2d2c29"
+                      stroke={cardStroke}
+                      strokeWidth={isSel ? 1.8 : 1.4}
+                    />
+                  ) : (
+                    <rect
+                      className="wf-node-card"
+                      x={node.x}
+                      y={node.y}
+                      width={node.w}
+                      height={node.h}
+                      rx="9"
+                      fill="#2d2c29"
+                      stroke={cardStroke}
+                      strokeWidth={isBlockedNode || isHitlAction || isSel ? 1.8 : 1.4}
+                    />
+                  )}
+
+                  {/* Trigger bolt accent */}
+                  {node.kind === "trigger" && (
+                    <text x={node.x - 14} y={midY + 4} fill="#d97757" fontSize="11">
+                      ⚡
+                    </text>
+                  )}
+
+                  {/* Icon + Title inside card (or centered for compact square cards) */}
+                  {node.w <= 80 ? (
+                    <>
+                      <circle
+                        cx={node.x + node.w / 2}
+                        cy={midY}
+                        r="14"
+                        fill={node.iconBg}
+                        fillOpacity="0.22"
+                      />
+                      <text
+                        x={node.x + node.w / 2}
+                        y={midY + 5}
+                        textAnchor="middle"
+                        fill={node.iconBg}
+                        fontSize="14"
+                        fontWeight="700"
+                      >
+                        {node.icon}
+                      </text>
+                      <text
+                        x={node.x + node.w / 2}
+                        y={node.y + node.h + 15}
+                        textAnchor="middle"
+                        fill="#ecebe6"
+                        fontSize="9.5"
+                        fontWeight="600"
+                      >
+                        {node.title}
+                      </text>
+                      <text
+                        x={node.x + node.w / 2}
+                        y={node.y + node.h + 26}
+                        textAnchor="middle"
+                        fill="#8c8981"
+                        fontSize="8.2"
+                      >
+                        {node.subtitle}
+                      </text>
+                      {isHitlAction && node.id === "mcp_vault" && (
+                        <text
+                          x={node.x + node.w - 10}
+                          y={node.y + node.h - 7}
+                          textAnchor="middle"
+                          fill="#d46a6a"
+                          fontSize="10"
+                        >
+                          ▲
+                        </text>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <circle
+                        cx={node.x + 22}
+                        cy={midY}
+                        r="12"
+                        fill={node.iconBg}
+                        fillOpacity="0.2"
+                      />
+                      <text
+                        x={node.x + 22}
+                        y={midY + 4}
+                        textAnchor="middle"
+                        fill={node.iconBg}
+                        fontSize="12"
+                        fontWeight="700"
+                      >
+                        {node.icon}
+                      </text>
+                      <text
+                        x={node.x + 41}
+                        y={midY - 2}
+                        fill="#ecebe6"
+                        fontSize="10"
+                        fontWeight="600"
+                      >
+                        {node.title}
+                      </text>
+                      <text
+                        x={node.x + 41}
+                        y={midY + 11}
+                        fill="#8c8981"
+                        fontSize="8.3"
+                      >
+                        {node.subtitle}
+                      </text>
+                    </>
+                  )}
+
+                  {/* Clean n8n-style left & right connector ports */}
+                  {node.kind !== "trigger" && (
+                    <circle
+                      cx={portXLeft}
+                      cy={midY}
+                      r="3.8"
+                      fill="#c5c2ba"
+                      stroke="#1d1c1a"
+                      strokeWidth="1.2"
+                    />
+                  )}
+                  <circle
+                    cx={portXRight}
+                    cy={midY}
+                    r="3.8"
+                    fill="#c5c2ba"
+                    stroke="#1d1c1a"
+                    strokeWidth="1.2"
+                  />
+                </g>
               </g>
             );
           })}
@@ -261,19 +393,14 @@ export function AgentHandoffGraph({
 
       <div className="node-inspector-bar">
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-          <span
-            className="badge badge-info"
-            style={{ borderColor: selectedNode.color, color: selectedNode.color }}
-          >
-            {selectedNode.label}
-          </span>
+          <span className="badge badge-info">{selectedNode.title}</span>
           <span className="mono" style={{ color: "var(--muted)" }}>
             {selectedNode.entraId}
           </span>
           <span style={{ color: "var(--text-soft)" }}>
             {selectedStep
               ? `${selectedStep.summary} (${selectedStep.duration_ms} ms)`
-              : "Click any orbital node to inspect its Entra ID, MCP tools, and live execution state."}
+              : "Select any workflow node to inspect its Entra ID, MCP tools, and execution state."}
           </span>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
@@ -281,7 +408,7 @@ export function AgentHandoffGraph({
             <button
               type="button"
               className="btn btn-approve"
-              style={{ padding: "5px 10px", fontSize: "0.74rem" }}
+              style={{ padding: "5px 10px", fontSize: "0.73rem" }}
               onClick={onOpenApprovals}
             >
               Review HITL Gate ({activeRun?.pending_approval?.approval_id})
@@ -291,10 +418,10 @@ export function AgentHandoffGraph({
             <button
               type="button"
               className="btn btn-ghost"
-              style={{ padding: "5px 10px", fontSize: "0.74rem" }}
+              style={{ padding: "5px 10px", fontSize: "0.73rem" }}
               onClick={onOpenDetails}
             >
-              View Brief &amp; Charts →
+              Brief &amp; Charts →
             </button>
           )}
         </div>
@@ -330,7 +457,7 @@ export function AgentHandoffGraph({
         {activeRun && (
           <div
             className="response-box"
-            style={{ maxHeight: 155, overflowY: "auto", fontSize: "0.78rem" }}
+            style={{ maxHeight: 148, overflowY: "auto", fontSize: "0.78rem" }}
           >
             <div
               style={{
@@ -341,7 +468,7 @@ export function AgentHandoffGraph({
                 gap: 8,
               }}
             >
-              <span className="mono" style={{ color: "var(--cyan)" }}>
+              <span className="mono" style={{ color: "var(--accent)" }}>
                 {activeRun.run_id} · {activeRun.provider_used} / {activeRun.model_used}
               </span>
               <span

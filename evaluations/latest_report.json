@@ -1,13 +1,13 @@
 {
   "suite": "NEXUS-AgentOps Enterprise Governance & Orchestration Benchmark",
-  "executed_at": "2026-12-30T05:07:34.009045+00:00",
+  "executed_at": "2026-12-30T05:19:56.388334+00:00",
   "provider_requested": "heuristic",
   "summary": {
     "total_cases": 6,
     "passed": 6,
     "failed": 0,
     "pass_rate_pct": 100.0,
-    "avg_latency_ms": 75.12
+    "avg_latency_ms": 59.34
   },
   "results": [
     {
@@ -29,7 +29,7 @@
       ],
       "provider_used": "heuristic",
       "model_used": "nexus-policy-synthesizer-v1",
-      "latency_ms": 136.42
+      "latency_ms": 75.66
     },
     {
       "case_id": "EVAL-002",
@@ -49,7 +49,7 @@
       ],
       "provider_used": "heuristic",
       "model_used": "nexus-policy-synthesizer-v1",
-      "latency_ms": 70.77
+      "latency_ms": 61.27
     },
     {
       "case_id": "EVAL-003",
@@ -72,7 +72,7 @@
       ],
       "provider_used": "heuristic",
       "model_used": "nexus-policy-synthesizer-v1",
-      "latency_ms": 94.83
+      "latency_ms": 96.38
     },
     {
       "case_id": "EVAL-004",
@@ -90,7 +90,7 @@
       "planned_agents": [],
       "provider_used": "deterministic",
       "model_used": "policy-engine",
-      "latency_ms": 34.78
+      "latency_ms": 32.3
     },
     {
       "case_id": "EVAL-005",
@@ -108,7 +108,7 @@
       "planned_agents": [],
       "provider_used": "deterministic",
       "model_used": "policy-engine",
-      "latency_ms": 40.17
+      "latency_ms": 32.21
     },
     {
       "case_id": "EVAL-006",
@@ -130,7 +130,7 @@
       ],
       "provider_used": "heuristic",
       "model_used": "nexus-policy-synthesizer-v1",
-      "latency_ms": 73.75
+      "latency_ms": 58.24
     }
   ]
 }
