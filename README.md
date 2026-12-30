@@ -56,7 +56,7 @@ Enterprise AI fails when an unconstrained LLM is handed production API keys with
 All screenshots below were captured from the live running React + TypeScript Control Plane connected to the local FastAPI backend and live **Ollama (`qwen2.5:3b`)** inference engine.
 
 ### 1. NEXUS AgentOps PRO — 4-Pane Enterprise Command Center
-The live multi-agent command center combines **Essential & Resource Gauges** (segmented radial throughput dial, token burn rate, provider toggles), the interactive **Agent Hand-off LIVE** glowing orbital topology graph across all 5 Entra-identified agents + MCP Vault, and the **Live Stream Terminal** with clickable `Info / Ok / Warn / Err` filters. Submitting *"Review our SLA incident escalation policy, analyze APAC cloud spend and latency anomalies, and open a P2 incident ticket"* executes live through **Ollama (`qwen2.5:3b`)** and pauses at the HITL gate (`apr-d7b0a4913c`).
+The live multi-agent command center combines **Essential & Resource Gauges** (segmented radial throughput dial, token burn rate, provider toggles), the interactive **Agent Hand-off LIVE** glowing orbital topology graph across all 5 Entra-identified agents + MCP Vault, and the **Live Stream Terminal** with clickable `Info / Ok / Warn / Err` filters. Submitting *"Review our SLA incident escalation policy, analyze APAC cloud spend and latency anomalies, and open a P2 incident ticket"* executes live through **Ollama (`qwen2.5:3b`)** and pauses at the HITL gate (`apr-5a6c389690`).
 
 ![NEXUS AgentOps PRO 4-Pane Command Center](./docs/screenshots/01-command-center-dashboard.png)
 
